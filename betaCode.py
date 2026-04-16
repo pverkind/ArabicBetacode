@@ -1,3 +1,12 @@
+"""
+CONVERSION SCRIPTS
+
+TO DO:
+- Turkish:
+  - zero-width space?
+  -
+"""
+
 import re
 
 # import conversion tables
@@ -13,6 +22,8 @@ import betaCodeTables
 
 # tag markers for OpenITI mARkdown:
 tag_markers = ["#", "$", "@", "|"]
+
+ZERO_WIDTH_NON_JOINER = chr(0x200C)
 
 # mARkdown functions:
 
@@ -107,6 +118,22 @@ def dictReplace(text, dic):
         text = text.replace(k.upper(), vUpper)
     return(text)
 
+def pre_clean(text):
+    # replace two separate characters by single character
+    text = re.sub("ı̂", "î", text)
+    text = re.sub("î", "î", text)
+    text = re.sub("â", "â", text)
+    text = re.sub("û", "û", text)
+    text = re.sub("ô", "ô", text)
+    text = re.sub("ö", "ö", text)
+    text = re.sub("ü", "ü", text)
+    text = re.sub("ş", "ş", text)
+    text = re.sub("ç", "ç", text)
+    text = re.sub("ğ", "ğ", text)
+    # variants of quotation mark:
+    text = re.sub("ʻ", "`", text) # modifier turned comma > ʿayn
+    text = re.sub("ʼ", "'", text) # modifier letter apostrophe > ʿayn
+    return text
 
 # conversion functions
 
@@ -116,7 +143,7 @@ def betacodeToTranslit(text, mARkdown=False):
         text, tag_dic = extract_tags(text)
         
     text = dictReplace(text, betaCodeTables.betacodeTranslit)
-    text = re.sub("\+|_", "", text)
+    text = re.sub(r"\+|_", "", text)
     
     if mARkdown:
         text = put_back_tags(text, tag_dic)    
@@ -132,7 +159,7 @@ def betacodeToSearch(text, mARkdown=False):
     text = re.sub(r"ŧ\+", r"t", text)
     text = re.sub(r"ŧ", r"", text)
     text = dictReplace(text, betaCodeTables.translitSearch)
-    text = re.sub("\w_", "", text)
+    text = re.sub(r"\w_", "", text)
 
     if mARkdown:
         text = put_back_tags(text, tag_dic)
@@ -149,6 +176,86 @@ def betacodeToLOC(text, mARkdown=False):
     text = re.sub(r"ŧ", r"", text)
     text = dictReplace(text, betaCodeTables.translitLOC)
     text = re.sub(r"\w_", r"", text)
+
+    if mARkdown:
+        text = put_back_tags(text, tag_dic)
+    return(text)
+
+def betacodeToTurkish(text, mARkdown=False):
+
+    #print("betacodeToTurkish()")
+    if mARkdown:
+        text, tag_dic = extract_tags(text)
+
+    text = pre_clean(text)
+
+        
+    # convert betacode into one-to-one transliteration:
+    text = dictReplace(text, betaCodeTables.betacodeTranslit)
+    
+    # fix tāʾ marbūṭaŧs
+    text = re.sub(r"ŧ\+", r"t", text)
+    text = re.sub(r"eŧi", r"eti", text)
+    text = re.sub(r"ŧ", r"", text)
+    text = re.sub(r"eh\b", "e", text)
+    text = re.sub(r"ah\b", "a", text)
+
+    # convert to Turkish transliteration:
+    text = dictReplace(text, betaCodeTables.translitTurkish)
+
+    cnsnnts = "btṯǧjčḥḥḫdḏrzsšṣḍṭẓʿġfḳkglmnhwyçşğñ"
+    sun = "tṯdḏrzsšşṣḍṭẓln"
+
+    # post-process Turkish suffix -lī
+    text = re.sub(r"([aı]%s?)-lī" % cnsnnts, r"\1lı", text)
+    text = re.sub(r"([ei]%s?)-lī" % cnsnnts, r"\1li", text)
+    text = re.sub(r"([ou]%s?)-lī" % cnsnnts, r"\1lu", text)
+    text = re.sub(r"([öü]%s?)-lī" % cnsnnts, r"\1lü", text)
+
+    # article alif-lam:
+    text = re.sub(r"-([aeuü'ʾ]?[%s])-"% sun, r"\1", text)
+    #text = re.sub("\\b([aeuü'ʾ]?[%s])-"% sun, r"\1", text)
+
+    # Allah:
+    text = re.sub("-([auü])ll[aã]h\\b", r"\1llah", text)
+    text = re.sub("Allãh", "Allah".strip(), text) 
+
+    # remove remaining hyphens:
+    text = re.sub("-(y?[iıü])", r"XXX\1", text)
+    text = re.sub("\\b([aeuü'ʾ]?[%s])-" % sun, r"\1XXX", text)
+    text = re.sub("-", "", text)
+    text = re.sub("XXX", "-", text)
+
+    # de-voice final voiced letters:
+    text = re.sub(r"b\b(?!-[ıiü])", "p", text)        # e.g., kitab > kitap
+    text = re.sub(r"[jc]\b(?!-[ıiü])", "ç", text)        # e.g., 
+    text = re.sub(r"d\b(?!-[ıiü])", "t", text)        # e.g., Ahmed > Ahmet
+    text = re.sub(r"([ei])g\b", r"\1y", text) # e.g., beg > bey
+
+    # Remove initial hamza/ayn:
+    text = re.sub(r"'([AÂOÖIÎİUÛÜ])", r"\1", text)
+    text = re.sub(r"'-", "", text)    # e.g., ʿAbd-ül-ʿazīz
+
+    # Remove apostroph (except between two same vowels and before article):
+    vowels = "aeiıouöüâîûAEIİOUÖÜ"
+    text = re.sub(r"([%s])'\1" % vowels, r"\1XXX\1", text)
+    text = re.sub(r"'([%s]-)" % sun, r"XXX\1", text)
+    #text = re.sub(r"([%s])'([%s])" % (vowels, vowels), r"\1\2", text)
+    text = re.sub(r"'", r"", text)
+    text = re.sub(r"XXX", r"'", text)
+    
+    # Fix capital i:
+    text = re.sub("I", "İ", text)
+
+    # Remove y between a and i:
+    text = re.sub(r"ay+i", "ai", text)
+
+    # special cases:
+    text = re.sub("ldin", "ttin", text)
+    text = re.sub("Hvaca", "Hoca", text)
+    text = re.sub("hvaca", "hoca", text)
+    text = re.sub("Hva", "Ha", text) # e.g., Hvarezm > Harezm
+    text = re.sub("hva", "ha", text) # e.g., Hvarezm > Harezm
 
     if mARkdown:
         text = put_back_tags(text, tag_dic)
@@ -197,7 +304,7 @@ def arabicToBetaCode(text, paleo=False, persian=False, mARkdown=False):
     return(text)
 
 
-def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
+def betacodeToArabic(text, paleo=False, persian=False, ottoman=False, mARkdown=False):
     """transcribe betacode to Arabic.
     var paleo: if set to True:
         - sukuns and vowels are only inserted when they are explicitly encoded
@@ -206,36 +313,58 @@ def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
 
     if mARkdown:
         text, tag_dic = extract_tags(text)
-    
-    cnsnnts = "btṯǧčḥḥḫdḏrzsšṣḍṭẓʿġfḳkglmnhwy"
-    if paleo:
-        cnsnnts += "ƒɋɲɓ" # placeholders for undotted letters f, q, n, b
-    cnsnnts = "%s%s" % (cnsnnts, cnsnnts.upper())
-
-    #print("betacodeToArabic()")
-    text = dictReplace(text, betaCodeTables.betacodeTranslit)
-    text = re.sub('\?o' , '°', text)
-    text = re.sub('\+' , '', text)
 
     # fix irrelevant variables for Arabic script
     text = text.lower()
+
+    text = pre_clean(text)
+
+    if ottoman:
+        # ignore -i izafe
+        text = re.sub(r"-[ıi]\b", "", text)
+        
+    
+    cnsnnts = "btṯǧjčḥḥḫdḏrzsšṣḍṭẓʿġfḳkglmnhwy"
+    if ottoman:
+        cnsnnts += "çşğñ"
+    if paleo:
+        cnsnnts += "ƒɋɲɓ" # placeholders for undotted letters f, q, n, b
+    ##cnsnnts = "%s%s" % (cnsnnts, cnsnnts.upper()) # not necessary as we are lowering the entire text
+
+    
 ##    text = re.sub("ủ", "u", text)
 ##    text = re.sub("ỉ", "i", text)
 ##    text = re.sub("ả", "a", text)
     
-    # complex combinations
-    sun = "tṯdḏrzsšṣḍṭẓln"
-    text = re.sub(r"\b[aA]l-([%s])" % sun, r"ﭐل-\1\1", text) # converts articles w/ sun letters
-    text = re.sub(r"\b[aA]l-", r"ﭐلْ-", text) # converts articles
-    text = re.sub(r"\bwa-a?l-", "وَﭐل-", text) # converts articles
-    #text   = re.sub(r"n-", "", text) # converts articles
+    #print("betacodeToArabic()")
+    text = dictReplace(text, betaCodeTables.betacodeTranslit)
+    text = re.sub(r'\?o' , '°', text)
+    text = re.sub(r'\+' , '', text)
 
-    text = re.sub("allãh", " ﭐلـلّٰـه ".strip(), text) # Convert God's Name
+
+    
+    # article alif-lam:
+    sun = "tṯdḏrzsšşṣḍṭẓln"
+    if ottoman:
+        text = re.sub(r"-[aeuü'ʾ]?[%s]-"% sun, ZERO_WIDTH_NON_JOINER+"ال", text)
+        text = re.sub("\\b[aeuü'ʾ]?[%s]-"% sun, "ال", text)
+    else:
+        text = re.sub("\\bal-([%s])" % sun, r"ﭐل-\1\1", text) # converts articles w/ sun letters
+        text = re.sub("\\bal-", r"ﭐلْ-", text) # converts articles
+        text = re.sub("\\bwa-a?l-", "وَﭐل-", text) # converts articles
+        #text   = re.sub(r"n-", "", text) # converts articles
+
+    # Allah:
+    text = re.sub("-[auü]llãh\\b", ZERO_WIDTH_NON_JOINER + (" ﭐلـلّٰـه ".strip()), text)
+    text = re.sub("allãh", " ﭐلـلّٰـه ".strip(), text) 
     # need to add "bi-Ll~ah?i"
-    text = re.sub(r"li-llãhi", " لِـلّٰـهِ ".strip(), text) # Convert God's Name
-    text = re.sub(r"\bb\.", "بن", text) # Convert b. into ar bn
+    text = re.sub(r"li-llãhi", " لِـلّٰـهِ ".strip(), text)
 
-    text  = re.sub(",", "،", text) # Convert commas
+    # Ibn
+    text = re.sub(r"\bb\.", "بن", text) # Convert b. into Arabic bn
+
+    # Convert commas
+    text  = re.sub(",", "،", text) 
 
     # initial HAMZAs
 ##    text = re.sub("\\bʾ?a", "أَ", text)
@@ -243,14 +372,24 @@ def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
 ##    text = re.sub("\\bʾ?u", "أُ", text)
 
     
-    if not paleo:
-        text = re.sub("\\ba", "اَ", text)
-        text = re.sub("\\bi", "اِ", text)
-    else:
+    if paleo:
         text = re.sub("\\baa", "اَ", text)
         text = re.sub("\\bii", "اِ", text)
         text = re.sub("\\b[ai]", "ا", text) # allow transcription of simple initial alif
-
+    elif ottoman:
+        # initial vowels:
+        text = re.sub("\\b[aeiou]", "ا", text) # allow transcription of simple initial alif
+        text = re.sub("\\b[ōūũ]", "او", text) # allow transcription of simple initial alif
+        text = re.sub("\\b[īî]", "اي", text) # allow transcription of simple initial alif
+        text = re.sub("ال[aeiou]", "الا", text) # allow transcription of simple initial alif
+        text = re.sub("ال[ōūũ]", "الاو", text) # allow transcription of simple initial alif
+        text = re.sub("ال[īî]", "الاي", text) # allow transcription of simple initial alif
+        # ta marbuta and izafe:
+        
+    else:
+        text = re.sub("\\ba", "اَ", text)
+        text = re.sub("\\bi", "اِ", text)
+        
     text = re.sub("\\bu", "اُ", text)
     
     text = re.sub("\\bʾa", "أَ", text)
@@ -261,7 +400,7 @@ def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
     text = re.sub("\\bʾ?ī", "إِي", text)
     text = re.sub("\\bʾ?ū", "أُو", text)
 
-    text = re.sub("-|_", "", text)    
+    #text = re.sub("-|_", "", text)    
 
     # final HAMZAs
     text = re.sub(r'yʾaȵ', r"يْئًا", text)
@@ -375,12 +514,18 @@ def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
     text = re.sub('å' , "ا", text)
 
 
-    if persian:
-        betaCodeTables.translitArabic["k"] = "ک"
-        betaCodeTables.translitArabic["y"] = "ی"
-        betaCodeTables.translitArabic["ī"] = "ی"
+##    if persian or ottoman:
+##        betaCodeTables.translitArabic["k"] = "ک"
+##        betaCodeTables.translitArabic["y"] = "ی"
+##        betaCodeTables.translitArabic["ī"] = "ی"
+##        betaCodeTables.translitArabic["î"] = "ی"
     
     text = dictReplace(text, betaCodeTables.translitArabic)
+
+    if ottoman or persian:
+        text = re.sub("ك", "ک", text)
+        text = re.sub("[يى]", "ی", text)
+        text = re.sub("-", ZERO_WIDTH_NON_JOINER, text)
     text = re.sub("-|_", "", text)
     #text = re.sub("-", "ـ ـ", text)
 
@@ -389,10 +534,12 @@ def betacodeToArabic(text, paleo=False, persian=False, mARkdown=False):
 
     return(text)
 
-def betaCodeToArSimple(text, paleo=False, persian=False):
-    text = betacodeToArabic(text, paleo, persian)
+def betaCodeToArSimple(text, paleo=False, persian=False, ottoman=False):
+    text = betacodeToArabic(text, paleo=paleo, persian=persian, ottoman=ottoman)
     text = deNoise(text)
+    text = re.sub("ﭐ", "ا", text)
     return(text)
+
     
 
 ###########################################################
@@ -400,6 +547,9 @@ def betaCodeToArSimple(text, paleo=False, persian=False):
 ###########################################################
 
 if __name__ == "__main__":
+
+
+    
     ##
     ##testString = """
     ##.kul huwa all~ahu_ a.hadu.n all~ahu_ al-.samadu_ lam yalid wa-lam y_ulad wa-lam yakun lahu kufu'a.n a.hadu.n

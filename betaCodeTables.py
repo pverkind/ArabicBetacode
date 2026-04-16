@@ -16,7 +16,7 @@ betacodeTranslit = {
     'p'  : 'p', # pe / Persian
     't'  : 't', # tā’
     '_t' : 'ṯ', # thā’
-    '^g' : 'ǧ', # jīm
+    #'^g' : 'ǧ', # jīm
     'j'  : 'ǧ', # jīm
     '^c' : 'č', # chīm / Persian
     '*h' : 'ḥ', # ḥā’
@@ -50,6 +50,7 @@ betacodeTranslit = {
     'm'  : 'm', # mīm
     'n'  : 'n', # nūn
     'h'  : 'h', # hā’
+    'v'  : 'v', # wāw
     'w'  : 'w', # wāw
     '_u' : 'ū', # wāw
     'y'  : 'y', # yā’ (Arabic and Persian)
@@ -80,6 +81,21 @@ betacodeTranslit = {
     "?q" :  "ɋ",   # dotless qāf
     "?n" :  "ɲ",   # dotless final nūn
     "?f" :  "ƒ",   # dotless fāʾ
+# Turkish:
+    "_c" :  "ç",   # Arabic letter Tcheh (Turkish transcription)
+    "_s" :  "ş",   # Arabic letter Sheen (Turkish transcription)
+    '^g' :  'ğ',   # Turkish rendering of ghayn
+    "~n" :  "ñ",   # ARABIC LETTER NG
+    "^a" :  "â",   # Turkish renderin of long a
+    "^u" :  "û",   # Turkish renderin of long u
+    "^i" :  "î",   # Turkish renderin of long i
+    "_o" :  "ō",   # Turkish renderin of long o
+    "~o" :  "õ",   # for Turkish ö represented in Arabic script as waw
+    "~u" :  "ũ",   # for Turkish ü represented in Arabic script as waw
+    "~i" :  "ĩ",   # for Turkish ı represented in Arabic script as ya
+    "*o" :  "ö",   # for Turkish ö represented in Arabic script as damma
+    "*u" :  "ü",   # for Turkish ü represented in Arabic script as damma
+    "*i" :  "ı",   # Turkish letter ı
     }
 
 # conventional US/LOC transliteration
@@ -137,6 +153,7 @@ translitLOC = {
     'ỉ' : '',  # final ḍammaŧ
     'ủ' : '',  # final kasraŧ
     '°' : '',  # explicit sukūn
+    
     }
 
 # necessary for rendering searcheable lines
@@ -196,60 +213,142 @@ translitSearch = {
     '°' : '',   # explicit sukūn
     }
 
+##translitArabic = {
+### Alphabet letters
+##    'ā' : ' ا ',  # alif
+##    'b' : ' ب ',  # bāʾ
+##    'p' : ' پ ',  # pe / Persian, Turkish
+##    't' : ' ت ',  # tāʾ
+##    'ṯ' : ' ث ',  # thāʾ
+##    'ǧ' : ' ج ',  # jīm
+##    'j' : ' ج ',  # jīm
+##    'č' : ' چ ',  # chīm / Persian, Turkish
+##    'ḥ' : ' ح ',  # ḥāʾ
+##    'ḫ' : ' خ ',  # khāʾ
+##    'd' : ' د ',  # dāl
+##    'ḏ' : ' ذ ',  # dhāl
+##    'r' : ' ر ',  # rāʾ
+##    'z' : ' ز ',  # zayn
+##    'ž' : ' ژ ',  # zhe / Persian, Turkish
+##    's' : ' س ',  # sīn
+##    'š' : ' ش ',  # shīn
+##    'ṣ' : ' ص ',  # ṣād
+##    'ḍ' : ' ض ',  # ḍād
+##    'ṭ' : ' ط ',  # ṭāʾ
+##    'ẓ' : ' ظ ',  # ẓāʾ
+##    'ʿ' : ' ع ',  # ʿayn
+##    'ġ' : ' غ ',  # ghayn
+##    'f' : ' ف ',  # fā’
+##    'ḳ' : ' ق ',  # qāf
+##    'q' : ' ق ',  # qāf
+##    'k' : ' ك ',  # kāf
+##    'g' : ' گ ',  # gāf / Persian, Turkish
+##    'l' : ' ل ',  # lām
+##    'm' : ' م ',  # mīm
+##    'n' : ' ن ',  # nūn
+##    'h' : ' ه ',  # hāʾ
+##    'w' : ' و ',  # wāw
+##    'ū' : ' و ',  # wāw
+##    'y' : ' ي ',  # yāʾ
+##    'ī' : ' ي ',  # yāʾ
+### Non-alphabetic letters
+##    'ʾ' : ' ء ',  # hamza
+##    'á' : ' ٰى ',  # alif maqṣūraŧ
+##    'ŧ' : ' ة ',  # tāʾ marbūṭaŧ
+### Vowels
+##    'ã'  : ' ٰ ',  # dagger alif
+##    'a'  : ' َ ',  # fatḥaŧ
+##    'u'  : ' ُ ',  # ḍammaŧ
+##    'i'  : ' ِ ',  # kasraŧ
+##    'ảȵ' : ' ً ',  # tanwīn fatḥ
+##    'ủȵ' : ' ٌ ',  # tanwīn ḍamm
+##    'ỉȵ' : ' ٍ ',  # tanwīn kasr
+##    'ů' : ' و ',  # silent w, like in `Amru.n.w
+##    'å' : ' ا ',  # silent alif, like in fa`al_u.a
+##    'ả' : ' َ ',  # final fatḥaŧ
+##    'ỉ' : ' ِ ',  # final kasraŧ
+##    'ủ' : ' ُ ',  # final ḍammaŧ
+### Paleo: explicit sukūn
+##    '°' : ' ْ ',  # explicit sukūn
+### Paleo: Dotless letters
+##    "ɓ" : " ٮ",   # dotless b/t/th and non-final nūn/yāʾ
+##    "ɋ" : " ٯ",   # dotless qāf
+##    "ɲ" : " ں",   # dotless final nūn
+##    "ƒ" : " ڡ",   # dotless fā
+##    }
+
 translitArabic = {
-# Alphabet letters
-    'ā' : ' ا ',  # alif
+# Consonants:
     'b' : ' ب ',  # bāʾ
-    'p' : ' پ ',  # pe / Persian
+    'p' : ' پ ',  # pe / Persian, Turkish
     't' : ' ت ',  # tāʾ
     'ṯ' : ' ث ',  # thāʾ
-    'ǧ' : ' ج ',  # jīm
-    'č' : ' چ ',  # chīm / Persian
+    'j' : ' ج ',  # jīm
+    'c' : ' ج ',  # jīm
+    'č' : ' چ ',  # chīm / Persian, Turkish
+    'ç' : ' چ ',  # chīm / Persian, Turkish
     'ḥ' : ' ح ',  # ḥāʾ
     'ḫ' : ' خ ',  # khāʾ
     'd' : ' د ',  # dāl
     'ḏ' : ' ذ ',  # dhāl
     'r' : ' ر ',  # rāʾ
     'z' : ' ز ',  # zayn
-    'ž' : ' ژ ',  # zhe / Persian
+    'ž' : ' ژ ',  # zhe / Persian, Turkish
     's' : ' س ',  # sīn
     'š' : ' ش ',  # shīn
+    'ş' : ' ش ',  # shīn
     'ṣ' : ' ص ',  # ṣād
     'ḍ' : ' ض ',  # ḍād
     'ṭ' : ' ط ',  # ṭāʾ
     'ẓ' : ' ظ ',  # ẓāʾ
     'ʿ' : ' ع ',  # ʿayn
     'ġ' : ' غ ',  # ghayn
+    'ğ' : ' غ ',  # ghayn
     'f' : ' ف ',  # fā’
     'ḳ' : ' ق ',  # qāf
     'q' : ' ق ',  # qāf
     'k' : ' ك ',  # kāf
-    'g' : ' گ ',  # gāf / Persian
+    'g' : ' گ ',  # gāf / Persian, Turkish
+    'ñ' : ' ڭ ',  # ng  / Turkish
     'l' : ' ل ',  # lām
     'm' : ' م ',  # mīm
     'n' : ' ن ',  # nūn
     'h' : ' ه ',  # hāʾ
     'w' : ' و ',  # wāw
-    'ū' : ' و ',  # wāw
+    'v' : ' و ',  # wāw
     'y' : ' ي ',  # yāʾ
-    'ī' : ' ي ',  # yāʾ
 # Non-alphabetic letters
     'ʾ' : ' ء ',  # hamza
     'á' : ' ٰى ',  # alif maqṣūraŧ
     'ŧ' : ' ة ',  # tāʾ marbūṭaŧ
 # Vowels
-    'ã'  : ' ٰ ',  # dagger alif
-    'a'  : ' َ ',  # fatḥaŧ
-    'u'  : ' ُ ',  # ḍammaŧ
-    'i'  : ' ِ ',  # kasraŧ
-    'ảȵ' : ' ً ',  # tanwīn fatḥ
-    'ủȵ' : ' ٌ ',  # tanwīn ḍamm
-    'ỉȵ' : ' ٍ ',  # tanwīn kasr
+    'a' : ' َ ',   # fatḥaŧ
+    'e' : ' َ ',   # fatḥaŧ
+    'i' : ' ِ ',   # kasraŧ
+    'ı' : ' ِ ',   # kasraŧ (Turkish)
+    'u' : ' ُ ',   # ḍammaŧ
+    'o' : ' ُ ',   # ḍammaŧ
+    'ü' : ' ُ ',   # ḍammaŧ (Turkish)
+    'ö' : ' ُ ',   # ḍammaŧ (Turkish)
+    'ā' : ' ا ',  # alif (rendered in Turkish as a)
+    'â' : ' ا ',  # alif (rendered in Turkish as â)
+    'ī' : ' ي ',  # yāʾ (rendered in Turkish as i)
+    'î' : ' ي ',  # yāʾ (rendered in Turkish as î)
+    'ĩ' : ' ي ',  # yāʾ (rendered in Turkish as ı)
+    'ū' : ' و ',  # wāw (rendered in Turkish as u)
+    'û' : ' و ',  # wāw (rendered in Turkish as û)
+    'ō' : ' و ',  # wāw (rendered in Turkish as o)
+    'ã' : ' ٰ ',   # dagger alif
+    'ũ' : ' و ',  # wāw (rendered in Turkish as ü)
+    'õ' : ' و ',  # wāw (rendered in Turkish as ö)
+    'ảȵ': ' ً ',   # tanwīn fatḥ
+    'ủȵ': ' ٌ ',   # tanwīn ḍamm
+    'ỉȵ': ' ٍ ',   # tanwīn kasr
     'ů' : ' و ',  # silent w, like in `Amru.n.w
     'å' : ' ا ',  # silent alif, like in fa`al_u.a
-    'ả' : ' َ ',  # final fatḥaŧ
-    'ỉ' : ' ِ ',  # final kasraŧ
-    'ủ' : ' ُ ',  # final ḍammaŧ
+    'ả' : ' َ ',   # final fatḥaŧ
+    'ỉ' : ' ِ ',   # final kasraŧ
+    'ủ' : ' ُ ',   # final ḍammaŧ
 # Paleo: explicit sukūn
     '°' : ' ْ ',  # explicit sukūn
 # Paleo: Dotless letters
@@ -257,6 +356,85 @@ translitArabic = {
     "ɋ" : " ٯ",   # dotless qāf
     "ɲ" : " ں",   # dotless final nūn
     "ƒ" : " ڡ",   # dotless fā
+    }
+
+translitTurkish = {
+# Alphabet letters
+    'b' : ' b ',  # bāʾ  
+    'p' : ' p ',  # pe / Persian, Turkish
+    't' : ' t ',  # tāʾ
+    'ṯ' : ' s ',  # thāʾ
+    'j' : ' c ',  # jīm
+    'c' : ' c ',  # jīm
+    'č' : ' ç ',  # chīm / Persian, Turkish
+    'ḥ' : ' h ',  # ḥāʾ
+    'ḫ' : ' h ',  # khāʾ
+    'd' : ' d ',  # dāl
+    'ḏ' : ' z ',  # dhāl
+    'r' : ' r ',  # rāʾ
+    'z' : ' z ',  # zayn
+    'ž' : ' j ',  # zhe / Persian, Turkish
+    'ž' : ' ژ ',  # zhe / Persian, Turkish
+    's' : ' s ',  # sīn
+    'š' : ' ş ',  # shīn
+    'ş' : ' ş ',  # shīn
+    'ṣ' : ' s ',  # ṣād
+    'ḍ' : ' z ',  # ḍād
+    'ṭ' : ' t ',  # ṭāʾ
+    'ẓ' : ' z ',  # ẓāʾ
+    'ʿ' : " ' ",  # ʿayn
+    'ġ' : ' g ',  # ghayn
+    'ğ' : ' ğ ',  # ghayn
+    'f' : ' f ',  # fā’
+    'ḳ' : ' k ',  # qāf
+    'q' : ' k ',  # qāf
+    'k' : ' k ',  # kāf
+    'g' : ' g ',  # gāf / Persian, Turkish
+    'ñ' : ' n ',  # ng  / Turkish
+    'l' : ' l ',  # lām
+    'm' : ' m ',  # mīm
+    'n' : ' n ',  # nūn
+    'h' : ' h ',  # hāʾ
+    'w' : ' v ',  # wāw
+    'y' : ' y ',  # yāʾ
+# Non-alphabetic letters
+    'ʾ' : " ' ",  # hamza (CHECK!)
+    'á' : ' a ',  # alif maqṣūraŧ
+    'ŧ' : ' t ',  # tāʾ marbūṭaŧ
+# Vowels
+    'a' : ' a ',  # fatḥaŧ
+    'e' : ' e ',  # fatḥaŧ
+    'i' : ' i ',  # kasraŧ
+    'ı' : ' ı ',  # kasraŧ
+    'u' : ' u ',  # ḍammaŧ
+    'ü' : ' ü ',  # ḍammaŧ
+    'ö' : ' ö ',  # ḍammaŧ
+    'ā' : ' a ',  # alif (rendered in Turkish as a)
+    'â' : ' â ',  # alif (rendered in Turkish as â)
+    'ī' : ' i ',  # yāʾ (rendered in Turkish as i)
+    'î' : ' î ',  # yāʾ (rendered in Turkish as î)
+    'ū' : ' u ',  # wāw (rendered in Turkish as u)
+    'û' : ' û ',  # wāw (rendered in Turkish as û)
+    'ō' : ' o ',   # wāw
+    'ã' : ' a ',  # dagger alif
+    'ũ' : ' ü ',  # wāw (rendered in Turkish as ü)
+    'õ' : ' ö ',  # wāw (rendered in Turkish as ö)
+    'ĩ' : ' ı ',  # yāʾ (rendered in Turkish as ı)
+    'ảȵ': '',     # tanwīn fatḥ
+    'ủȵ': '',     # tanwīn ḍamm
+    'ỉȵ': '',     # tanwīn kasr
+    'ů' : '',     # silent w, like in `Amru.n.w
+    'å' : '',     # silent alif, like in fa`al_u.a
+    'ả' : '',     # final fatḥaŧ
+    'ỉ' : '',     # final kasraŧ
+    'ủ' : '',     # final ḍammaŧ
+# Paleo: explicit sukūn
+    '°' : '',  # explicit sukūn
+### Paleo: Dotless letters
+##    "ɓ" : " ٮ",   # dotless b/t/th and non-final nūn/yāʾ
+##    "ɋ" : " ٯ",   # dotless qāf
+##    "ɲ" : " ں",   # dotless final nūn
+##    "ƒ" : " ڡ",   # dotless fā
     }
 
 arabicBetaCode = {
